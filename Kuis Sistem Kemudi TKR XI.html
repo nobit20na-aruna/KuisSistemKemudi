@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kuis Sistem Kemudi TKR</title>
+<style>
+  :root{
+    --bg1:#fff4d6; --bg2:#d9f1ff;
+    --ink:#1f2a44; --muted:#5b6785;
+    --primary:#2f7df6; --primary-d:#1d62cc;
+    --ok:#1fa971; --ok-bg:#dcf8ea;
+    --bad:#e5484d; --bad-bg:#ffe3e4;
+    --card:#ffffff; --line:#dbe4f3;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0}
+  body{
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    color:var(--ink);
+    background:linear-gradient(160deg,var(--bg1),var(--bg2));
+    min-height:100vh; min-height:100dvh;
+    display:flex; justify-content:center;
+    padding:16px;
+  }
+  .app{width:100%;max-width:560px;display:flex;flex-direction:column;gap:14px}
+  header{text-align:center;padding-top:4px}
+  header h1{font-size:1.25rem;margin:0;font-weight:800}
+  header p{margin:2px 0 0;color:var(--muted);font-size:.88rem}
+  .card{
+    background:var(--card);border-radius:20px;padding:18px;
+    box-shadow:0 8px 24px rgba(47,125,246,.14);
+  }
+  .hidden{display:none!important}
+  .progress-wrap{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .bar{flex:1;height:10px;background:#e8eefb;border-radius:99px;overflow:hidden}
+  .bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffb020,#ff7a3d);border-radius:99px;transition:width .3s}
+  .count{font-weight:700;font-size:.9rem;color:var(--muted);white-space:nowrap}
+  .q{font-size:1.1rem;line-height:1.45;font-weight:700;margin:0 0 14px}
+  .opts{display:flex;flex-direction:column;gap:10px}
+  .opt{
+    display:flex;gap:10px;align-items:flex-start;text-align:left;
+    width:100%;padding:13px 14px;font:inherit;font-size:1rem;line-height:1.35;
+    color:var(--ink);background:#f5f8ff;border:2px solid var(--line);border-radius:14px;
+    cursor:pointer;transition:transform .08s,border-color .15s,background .15s;
+  }
+  .opt:active{transform:scale(.98)}
+  .opt .k{
+    flex:none;width:28px;height:28px;border-radius:50%;background:#fff;border:2px solid var(--line);
+    display:grid;place-items:center;font-weight:800;font-size:.85rem;color:var(--primary-d)
+  }
+  .opt .t{padding-top:2px;flex:1}
+  .opt .m{flex:none;font-weight:800;font-size:1.1rem;padding-top:1px}
+  .opt:hover:not(:disabled){border-color:var(--primary)}
+  .opt:disabled{cursor:default}
+  .opt.ok{background:var(--ok-bg);border-color:var(--ok)}
+  .opt.ok .k{background:var(--ok);border-color:var(--ok);color:#fff}
+  .opt.ok .m{color:var(--ok)}
+  .opt.bad{background:var(--bad-bg);border-color:var(--bad)}
+  .opt.bad .k{background:var(--bad);border-color:var(--bad);color:#fff}
+  .opt.bad .m{color:var(--bad)}
+  .opt.dim{opacity:.55}
+  .fb{margin-top:14px;padding:12px 14px;border-radius:14px;font-size:.95rem;line-height:1.5}
+  .fb strong{display:block;margin-bottom:3px;font-size:1rem}
+  .fb.ok{background:var(--ok-bg);color:#0b5a3a}
+  .fb.bad{background:var(--bad-bg);color:#7d1b1f}
+  .btn{
+    display:block;width:100%;margin-top:14px;padding:14px;font:inherit;font-weight:800;font-size:1.02rem;
+    color:#fff;background:var(--primary);border:0;border-radius:14px;cursor:pointer;
+    box-shadow:0 4px 0 var(--primary-d);
+  }
+  .btn:active{transform:translateY(2px);box-shadow:0 2px 0 var(--primary-d)}
+  .center{text-align:center}
+  .emoji{font-size:3rem;margin:0}
+  .score{font-size:3rem;font-weight:900;margin:4px 0;color:var(--primary-d)}
+  .score small{font-size:1.2rem;color:var(--muted);font-weight:700}
+  .msg{color:var(--muted);line-height:1.5;margin:6px 0 0}
+  .intro ul{text-align:left;color:var(--muted);line-height:1.7;padding-left:20px;margin:10px 0 0}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>🚗 Kuis Sistem Kemudi</h1>
+    <p>Kelas XI TKR · Teknik Kendaraan Ringan</p>
+  </header>
+
+  <section id="intro" class="card center intro">
+    <p class="emoji">🔧</p>
+    <h2 style="margin:6px 0 0">Siap menguji pemahamanmu?</h2>
+    <ul>
+      <li>Ada 10 soal pilihan ganda.</li>
+      <li>Satu soal tiap layar.</li>
+      <li>Setelah menjawab, kamu langsung tahu benar atau salah beserta penjelasannya.</li>
+    </ul>
+    <button class="btn" id="start">Mulai Kuis</button>
+  </section>
+
+  <section id="quiz" class="card hidden">
+    <div class="progress-wrap">
+      <div class="bar"><i id="bar"></i></div>
+      <div class="count" id="count">1/10</div>
+    </div>
+    <p class="q" id="q"></p>
+    <div class="opts" id="opts"></div>
+    <div class="fb hidden" id="fb"></div>
+    <button class="btn hidden" id="next">Soal Berikutnya</button>
+  </section>
+
+  <section id="result" class="card center hidden">
+    <p class="emoji" id="rEmoji">🏆</p>
+    <h2 style="margin:0">Kuis Selesai!</h2>
+    <div class="score"><span id="rScore">0</span><small> / 10</small></div>
+    <p class="msg" id="rMsg"></p>
+    <button class="btn" id="again">🔄 Ulangi</button>
+  </section>
+</div>
+
+<script>
+(function(){
+  var BANK = [
+    {q:"Apa fungsi utama sistem kemudi pada kendaraan?",
+     o:["Mengarahkan roda depan sesuai keinginan pengemudi","Menghentikan putaran roda","Meredam getaran dari jalan","Menyalurkan tenaga mesin ke roda"],
+     a:0,e:"Sistem kemudi berfungsi mengarahkan roda depan agar kendaraan bisa berbelok atau lurus sesuai kehendak pengemudi."},
+    {q:"Pada steering gear tipe rack and pinion, putaran roda kemudi diubah menjadi gerakan …",
+     o:["Putar terus-menerus","Lurus bolak-balik pada rack","Naik turun","Getar"],
+     a:1,e:"Pinion berputar mengikuti roda kemudi dan menggerakkan rack ke kiri atau kanan. Gerakan rack inilah yang menarik atau mendorong tie rod."},
+    {q:"Kemudi terasa 'longgar' atau main bebasnya berlebihan. Penyebab yang paling mungkin adalah …",
+     o:["Tekanan ban terlalu tinggi","Tie rod end atau sambungan kemudi sudah aus","Aki lemah","Filter udara kotor"],
+     a:1,e:"Komponen yang aus, seperti tie rod end, ball joint, atau gear kemudi, membuat sambungan longgar sehingga main bebas bertambah. Ukur free play dan bandingkan dengan buku manual kendaraan."},
+    {q:"Toe-in adalah kondisi ketika …",
+     o:["Bagian atas roda miring ke dalam","Bagian depan kedua roda depan lebih sempit daripada bagian belakangnya","Poros kemudi miring ke belakang","Kedua roda sejajar sempurna"],
+     a:1,e:"Pada toe-in, jarak antara bagian depan roda lebih kecil daripada bagian belakang. Ini membantu kendaraan stabil saat melaju lurus dan mengurangi keausan ban."},
+    {q:"Setelah mengganti tie rod end, pekerjaan yang wajib dilakukan berikutnya adalah …",
+     o:["Mengganti oli mesin","Menyetel toe (spooring)","Menguras radiator","Mengganti busi"],
+     a:1,e:"Mengganti tie rod end mengubah panjang batang kemudi, sehingga setelan toe bergeser. Spooring harus dilakukan agar roda kembali lurus dan ban tidak cepat habis."},
+    {q:"Ban depan aus hanya pada sisi dalam. Setelan yang kemungkinan salah adalah …",
+     o:["Camber negatif berlebihan","Tekanan oli rem","Kelurusan knalpot","Ukuran pelek"],
+     a:0,e:"Camber negatif yang berlebihan membuat bagian dalam tapak ban menanggung beban lebih besar, sehingga sisi dalam lebih cepat aus."},
+    {q:"Kemudi power steering terasa berat dan terdengar mengaung saat diputar penuh. Hal pertama yang perlu diperiksa adalah …",
+     o:["Warna cat bodi","Level dan kondisi fluida power steering","Lampu kepala","Wiper"],
+     a:1,e:"Fluida yang kurang atau berudara membuat pompa bekerja tidak normal sehingga bunyinya mengaung dan kemudi terasa berat. Periksa level, kebocoran, dan kondisi fluida lebih dulu."},
+    {q:"Fluida yang digunakan untuk sistem power steering hidrolik harus …",
+     o:["Air biasa","Sesuai spesifikasi pabrikan kendaraan","Bensin","Apa saja yang tersedia"],
+     a:1,e:"Setiap kendaraan punya spesifikasi fluida tertentu (misalnya ATF atau fluida khusus power steering). Fluida yang salah dapat merusak seal dan pompa."},
+    {q:"Sudut caster berfungsi untuk …",
+     o:["Mengatur tinggi kendaraan","Membantu roda kemudi kembali lurus dan menjaga kestabilan arah","Menambah daya mesin","Mengurangi konsumsi bahan bakar"],
+     a:1,e:"Caster positif membuat roda cenderung kembali ke posisi lurus setelah berbelok (self-centering) dan menjaga kestabilan arah pada kecepatan tinggi."},
+    {q:"Sebelum membongkar komponen kemudi di bawah kendaraan, langkah keselamatan yang benar adalah …",
+     o:["Cukup memakai dongkrak buaya","Topang kendaraan dengan jack stand dan ganjal roda yang masih di tanah","Biarkan mesin menyala","Lepas semua baut sekaligus"],
+     a:1,e:"Dongkrak hanya untuk mengangkat, bukan untuk menahan beban. Selalu topang dengan jack stand dan ganjal roda agar kendaraan tidak bergerak atau jatuh."}
+  ];
+  var LET = ["A","B","C","D"];
+  var $ = function(id){return document.getElementById(id)};
+  var idx=0, score=0, locked=false, items=[];
+
+  function shuffle(a){
+    for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}
+    return a;
+  }
+  function prepare(){
+    items = BANK.map(function(b){
+      var opts = b.o.map(function(t,i){return {t:t,c:i===b.a}});
+      return {q:b.q,o:shuffle(opts),e:b.e};
+    });
+  }
+  function show(id){
+    ["intro","quiz","result"].forEach(function(s){$(s).classList.toggle("hidden",s!==id)});
+    window.scrollTo(0,0);
+  }
+  function render(){
+    var it = items[idx]; locked=false;
+    $("count").textContent=(idx+1)+"/"+items.length;
+    $("bar").style.width=(idx/items.length*100)+"%";
+    $("q").textContent=(idx+1)+". "+it.q;
+    $("fb").className="fb hidden";
+    $("next").classList.add("hidden");
+    var box=$("opts"); box.innerHTML="";
+    it.o.forEach(function(o,i){
+      var b=document.createElement("button");
+      b.className="opt"; b.type="button";
+      b.innerHTML='<span class="k">'+LET[i]+'</span><span class="t"></span><span class="m"></span>';
+      b.querySelector(".t").textContent=o.t;
+      b.addEventListener("click",function(){pick(i)});
+      box.appendChild(b);
+    });
+  }
+  function pick(i){
+    if(locked) return; locked=true;
+    var it=items[idx], btns=$("opts").children, good=it.o[i].c;
+    if(good) score++;
+    for(var k=0;k<btns.length;k++){
+      btns[k].disabled=true;
+      var m=btns[k].querySelector(".m");
+      if(it.o[k].c){btns[k].classList.add("ok");m.textContent="✓"}
+      else if(k===i){btns[k].classList.add("bad");m.textContent="✗"}
+      else btns[k].classList.add("dim");
+    }
+    var fb=$("fb");
+    fb.className="fb "+(good?"ok":"bad");
+    fb.innerHTML="<strong>"+(good?"✅ Benar!":"❌ Belum tepat")+"</strong>";
+    var p=document.createElement("span"); p.textContent=it.e; fb.appendChild(p);
+    var nx=$("next");
+    nx.textContent = idx===items.length-1 ? "Lihat Skor" : "Soal Berikutnya";
+    nx.classList.remove("hidden");
+    nx.scrollIntoView({behavior:"smooth",block:"nearest"});
+  }
+  function finish(){
+    $("bar").style.width="100%";
+    $("rScore").textContent=score;
+    var e="💪",m;
+    if(score===10){e="🏆";m="Sempurna! Pemahamanmu tentang sistem kemudi sangat bagus."}
+    else if(score>=8){e="🎉";m="Hebat! Tinggal sedikit lagi untuk sempurna."}
+    else if(score>=6){e="👍";m="Bagus, kamu sudah paham dasarnya. Pelajari lagi soal yang masih salah."}
+    else {e="📚";m="Jangan menyerah! Baca ulang materinya lalu coba lagi."}
+    $("rEmoji").textContent=e; $("rMsg").textContent=m;
+    show("result");
+  }
+  function start(){
+    prepare(); idx=0; score=0; render(); show("quiz");
+  }
+  $("start").addEventListener("click",start);
+  $("again").addEventListener("click",start);
+  $("next").addEventListener("click",function(){
+    if(idx<items.length-1){idx++;render();window.scrollTo(0,0)} else finish();
+  });
+})();
+</script>
+</body>
+</html>
